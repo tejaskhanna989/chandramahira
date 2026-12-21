@@ -105,7 +105,7 @@ function send(ch, data) { if (win && !win.isDestroyed()) win.webContents.send(ch
 function log(msg) {
   const s = String(msg);
   // Drop curl progress-meter spam (thousands of lines for big downloads).
-  if (/^\s*%\s*Total/.test(s) || /^\s*Dload\s/.test(s) || /^\s*\d{1,3}\s+[\d.]+[KMGT]?\b.*\d+M?\s+\d{2}:\d{2}:\d{2}/.test(s)) return;
+  if (/^\s*%\s*Total/.test(s) || /^\s*Dload\s/.test(s) || /^\s*\d{1,3}\s+[\d.]+[KMGT]?\b.*\d+M?\s+\d{2}:\d{2}:\d{2}/.test(s) || /^\s*\d{1,3}(\.\d+)?%\s+[\d.]+\s*\/\s*[\d.]+\s*[KMGT]?B\s*$/.test(s)) return;
   const low = s.toLowerCase();
   if (low.includes('error') || low.includes('failed') || (low.includes('needs') && low.includes('free'))) lastError = s.trim();
   send('log', s);
@@ -788,7 +788,7 @@ async function startFlow(cfg) {
     let srcScript = path.join(src, 'tools/m27/r273/pipeline/min50gb.sh');
     // Ship the bundled pipeline scripts (not just the wrapper): the fixed 05 carries the
     // partial-cryptex cleanup, and stale downloaded sources must not undo it.
-    for (const f of ['min50gb.sh', '05-src-portable.sh']) {
+    for (const f of ['min50gb.sh', '05-src-portable.sh', '40-aot-portable.sh']) {
       const bundled = resPath('tools', 'm27', 'r273', 'pipeline', f);
       const target = path.join(src, 'tools/m27/r273/pipeline', f);
       if (fs.existsSync(bundled)) { fs.copyFileSync(bundled, target); log(`Copied pipeline script into official source tree: ${target}`); }

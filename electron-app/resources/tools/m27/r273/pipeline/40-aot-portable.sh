@@ -36,7 +36,9 @@ bootlog_targets "$SRC_ROOT"
 : > "$O/list.tsv.tmp"
 for rel in "${TARGETS[@]}"; do
 	n=$(printf %s "$rel" | tr -c 'A-Za-z0-9._-' _); src=$SRC_ROOT/$rel
-	[ -f "$src" ] || die "missing in SRC_ROOT: $src"
+	# Upstream main drifts: a new target may live in a runtime cryptex (System/Cryptexes/App) that the
+	# portable pipeline does not extract into SRC_ROOT. It is not part of the root we build, so skip it.
+	[ -f "$src" ] || { log "aot: skipping $rel (not in SRC_ROOT: runtime cryptex or removed upstream)"; continue; }
 	if [ -f "$O/$n.x86" ] && [ "$O/$n.x86" -nt "$AOT" ] && [ "$O/$n.x86" -nt "$src" ] && [ "$O/$n.x86" -nt "$AOT_RT_OBJS/rt.stamp" ]; then
 		log "aot $n: up to date"
 	else
